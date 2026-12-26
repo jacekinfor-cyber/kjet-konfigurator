@@ -76,7 +76,18 @@
 #kjk-konf [hidden]{display:none!important}
 html,body{margin:0;background:#0e1012}
 body{padding:14px 8px 24px}
-</style>
+
+    #kjk-widget .kjk-kit-desc{margin:6px 0 8px;font-size:13px;line-height:1.45;color:#cbd5e1}
+    #kjk-widget .kjk-compare{margin:10px 0 14px;border:1px solid #334155;border-radius:10px;background:#0f172a;overflow:hidden}
+    #kjk-widget .kjk-compare summary{cursor:pointer;padding:10px 12px;font-size:13px;font-weight:600;color:#e2e8f0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+    #kjk-widget .kjk-compare summary::-webkit-details-marker{display:none}
+    #kjk-widget .kjk-compare summary::after{content:"▾";font-size:12px;color:#94a3b8;transition:transform .15s}
+    #kjk-widget .kjk-compare[open] summary::after{transform:rotate(180deg)}
+    #kjk-widget .kjk-compare-body{padding:0 12px 12px;border-top:1px solid #1e293b;font-size:13px;line-height:1.5;color:#cbd5e1}
+    #kjk-widget .kjk-compare-body p{margin:8px 0 0}
+    #kjk-widget .kjk-compare-body strong{color:#f8fafc}
+
+  </style>
 </head>
 <body>
 <div id="kjk-konf">
@@ -328,16 +339,47 @@ body{padding:14px 8px 24px}
 
   function scopeById(id){ for(var i=0;i<SCOPES.length;i++){ if(SCOPES[i].id===id) return SCOPES[i]; } return null; }
 
+  function isStandaloneKit(k){ return /standalone/i.test(k.ecu || ""); }
+
+  function hasBothKitTypes(ids){
+    var hasP=false, hasS=false;
+    for(var i=0;i<ids.length;i++){
+      var k=KITS[ids[i]]; if(!k) continue;
+      if(isStandaloneKit(k)) hasS=true; else hasP=true;
+    }
+    return hasP && hasS;
+  }
+
+  function compareBox(){
+    var d=el("details","kjk-compare");
+    d.appendChild(el("summary","","Piggyback czy Standalone — jaka jest różnica?"));
+    var body=el("div","kjk-compare-body");
+    var p1=el("p");
+    p1.appendChild(el("strong","","Piggyback (DEC): "));
+    p1.appendChild(document.createTextNode("steruje wtryskiem paliwa i wolnymi obrotami, zostawiając fabryczny układ zapłonowy. Rozwiązanie do seryjnego auta ze sprawnym zapłonem."));
+    var p2=el("p");
+    p2.appendChild(el("strong","","Standalone (EasyEcu): "));
+    p2.appendChild(document.createTextNode("samodzielny komputer przejmujący paliwo i zapłon z pełnym zakresem strojenia. Wybierany przy zużytym fabrycznym zapłonie, turbo lub planach podniesienia mocy."));
+    body.appendChild(p1); body.appendChild(p2);
+    d.appendChild(body);
+    return d;
+  }
+
   function kitCard(id){
     var k=KITS[id];
+    var standalone=isStandaloneKit(k);
     var c=el("div","kjk-kit");
     c.appendChild(el("p","kjk-kit-name",k.name));
     var tags=el("div","kjk-tags");
     tags.appendChild(el("span","kjk-tag","Sterownik: "+k.ecu));
+    tags.appendChild(el("span","kjk-tag", standalone ? "Zakres: paliwo + zapłon" : "Zakres: paliwo (fabryczny zapłon)"));
     var av=el("span","kjk-tag"+(k.avail!=="duża ilość"?" warn":""),"Dostępność: "+k.avail);
     tags.appendChild(av);
     tags.appendChild(el("span","kjk-tag","Wysyłka zestawu: "+k.ship));
     c.appendChild(tags);
+    c.appendChild(el("p","kjk-kit-desc", standalone
+      ? "Samodzielny komputer przejmujący wtrysk paliwa i układ zapłonowy, z pełnym strojeniem."
+      : "Zastępuje mechaniczny wtrysk paliwa, zachowując fabryczny układ zapłonowy."));
     var p=el("p","kjk-price",k.price); p.appendChild(el("small",""," cena zestawu w sklepie"));
     c.appendChild(p);
     var a=el("a","kjk-link","Zobacz zestaw na kjetkillers.pl →"); a.href=k.url; a.target="_blank"; a.rel="noopener";
@@ -366,6 +408,9 @@ body{padding:14px 8px 24px}
       ready=true;
       var fam=state.family;
       box.appendChild(el("p","","Wybrany silnik: "+fam.label+". Wybierz wersję w kroku 1, aby zawęzić listę, albo zobacz poniżej zestawy dla wszystkich wersji."));
+      var famKitIds=[];
+      fam.models.forEach(function(mid){ var fm=findModel(mid); if(fm) famKitIds=famKitIds.concat(fm.kits); });
+      if(hasBothKitTypes(famKitIds)) box.appendChild(compareBox());
       var seen={};
       fam.models.forEach(function(mid){
         var fm=findModel(mid); if(!fm) return;
@@ -380,6 +425,7 @@ body{padding:14px 8px 24px}
     } else {
       ready=true;
       box.appendChild(el("p","","Wybrany silnik: "+m.label));
+      if(hasBothKitTypes(m.kits)) box.appendChild(compareBox());
       m.kits.forEach(function(id){ box.appendChild(kitCard(id)); });
     }
 
