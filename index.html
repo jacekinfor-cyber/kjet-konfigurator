@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konfigurator wymiany wtrysku | K-Jet Killers</title>
+<meta name="description" content="Wybierz markę i silnik swojego klasyka, a konfigurator K-Jet Killers pokaże pasujące zestawy elektronicznego wtrysku z cenami i przygotuje zapytanie o wycenę.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Konfigurator wymiany wtrysku | K-Jet Killers">
+<meta property="og:description" content="Wybierz markę i silnik swojego klasyka, a konfigurator K-Jet Killers pokaże pasujące zestawy elektronicznego wtrysku z cenami i przygotuje zapytanie o wycenę.">
+<meta property="og:site_name" content="K-Jet Killers">
+<meta property="og:locale" content="pl_PL">
+<meta name="twitter:card" content="summary">
+<style>
+/* K-Jet Killers — prototyp konfiguratora wymiany wtrysku.
+   Jeden plik HTML/CSS/JS, bez zależności zewnętrznych.
+   Wszystkie style są ograniczone do #kjk-konf, żeby nie kolidowały z szablonem Shopera. */
+#kjk-konf{--bg:#141619;--panel:#1d2024;--panel2:#25292e;--line:#343a41;--txt:#f2f3f4;--mut:#a9b0b8;--acc:#f2a900;--acc2:#ffc23d;--ok:#4cc38a;--rad:14px;
+  box-sizing:border-box;max-width:560px;margin:0 auto;padding:0 0 28px;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45;
+  border-radius:18px;overflow:hidden;text-align:left}
+#kjk-konf *,#kjk-konf *::before,#kjk-konf *::after{box-sizing:border-box}
+#kjk-konf button,#kjk-konf input,#kjk-konf textarea{font:inherit;color:inherit}
+#kjk-konf .kjk-head{padding:20px 18px 18px;background:linear-gradient(160deg,#23272c 0%,#141619 100%);border-bottom:3px solid var(--acc)}
+#kjk-konf .kjk-badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#141619;background:var(--acc);padding:4px 9px;border-radius:999px}
+#kjk-konf h2.kjk-title{margin:12px 0 6px;font-size:24px;line-height:1.2;font-weight:800;color:var(--txt)}
+#kjk-konf .kjk-sub{margin:0;color:var(--mut);font-size:15px}
+#kjk-konf .kjk-body{padding:16px 14px 0}
+#kjk-konf .kjk-step{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px 14px;margin:0 0 14px}
+#kjk-konf .kjk-step-h{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+#kjk-konf .kjk-num{flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;background:var(--acc);color:#141619}
+#kjk-konf h3{margin:0;font-size:18px;font-weight:700;color:var(--txt)}
+#kjk-konf .kjk-opt{margin-left:auto;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+#kjk-konf .kjk-label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+#kjk-konf .kjk-chips{display:flex;flex-wrap:wrap;gap:8px}
+#kjk-konf .kjk-chip{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600}
+#kjk-konf .kjk-chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#141619}
+#kjk-konf .kjk-list{display:flex;flex-direction:column;gap:8px}
+#kjk-konf .kjk-row{appearance:none;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px;min-height:50px;cursor:pointer}
+#kjk-konf .kjk-row[aria-pressed="true"],#kjk-konf .kjk-row[aria-checked="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:#2c2a22}
+#kjk-konf .kjk-box{flex:0 0 22px;width:22px;height:22px;border-radius:6px;border:2px solid var(--mut);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#141619}
+#kjk-konf .kjk-row[aria-checked="true"] .kjk-box,#kjk-konf .kjk-row[aria-pressed="true"] .kjk-box{background:var(--acc);border-color:var(--acc)}
+#kjk-konf .kjk-dot{border-radius:50%}
+#kjk-konf .kjk-row-t{flex:1}
+#kjk-konf .kjk-row-t small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+#kjk-konf .kjk-group{font-size:13px;font-weight:700;color:var(--acc2);margin:12px 0 6px}
+#kjk-konf .kjk-note{margin-top:12px;padding:12px;border-radius:12px;background:#20262a;border-left:4px solid var(--ok);font-size:15px}
+#kjk-konf .kjk-note p{margin:0 0 6px}
+#kjk-konf .kjk-note p:last-child{margin:0}
+#kjk-konf .kjk-note ul{margin:6px 0 0;padding-left:18px}
+#kjk-konf .kjk-result{border-color:var(--acc)}
+#kjk-konf .kjk-kit{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;background:var(--panel2)}
+#kjk-konf .kjk-kit-name{font-weight:700;font-size:16px;margin:0 0 6px}
+#kjk-konf .kjk-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+#kjk-konf .kjk-tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--mut)}
+#kjk-konf .kjk-tag.warn{border-color:#b8860b;color:var(--acc2)}
+#kjk-konf .kjk-price{font-size:24px;font-weight:800;color:var(--acc2);margin:0 0 6px}
+#kjk-konf .kjk-price small{font-size:13px;font-weight:500;color:var(--mut)}
+#kjk-konf a.kjk-link{display:inline-block;color:var(--acc2);font-weight:600;text-decoration:underline;padding:6px 0}
+#kjk-konf .kjk-kit-note{font-size:14px;color:var(--mut);margin:6px 0 0}
+#kjk-konf .kjk-info{margin:12px 0 0;padding:12px;border-radius:12px;background:#20262a;border:1px dashed var(--line);font-size:15px}
+#kjk-konf .kjk-info strong{color:var(--acc2)}
+#kjk-konf .kjk-field{margin:0 0 10px}
+#kjk-konf .kjk-field label{display:block;font-size:14px;font-weight:600;margin:0 0 5px}
+#kjk-konf .kjk-field input,#kjk-konf .kjk-field textarea{width:100%;background:#111315;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:46px;font-size:16px}
+#kjk-konf .kjk-field textarea{min-height:76px;resize:vertical}
+#kjk-konf .kjk-btn{appearance:none;display:block;width:100%;border:0;border-radius:12px;background:var(--acc);color:#141619;font-weight:800;font-size:16px;padding:14px;min-height:50px;cursor:pointer;margin-top:6px}
+#kjk-konf .kjk-btn.sec{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:600}
+#kjk-konf .kjk-summary{margin-top:12px}
+#kjk-konf .kjk-summary textarea{width:100%;min-height:260px;background:#0e1012;border:1px solid var(--acc);border-radius:10px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.45;white-space:pre}
+#kjk-konf .kjk-preview{font-size:13px;color:var(--acc2);font-weight:700;margin:0 0 6px}
+#kjk-konf .kjk-copied{font-size:14px;color:var(--ok);margin:6px 0 0;min-height:20px}
+#kjk-konf .kjk-foot{padding:6px 16px 0;color:var(--mut);font-size:12.5px}
+#kjk-konf .kjk-foot p{margin:0 0 6px}
+#kjk-konf .kjk-empty{color:var(--mut);margin:0}
+#kjk-konf [hidden]{display:none!important}
+html,body{margin:0;background:#0e1012}
+body{padding:14px 8px 24px}
+</style>
+</head>
+<body>
+<div id="kjk-konf">
+  <div class="kjk-head">
+    <span class="kjk-badge">K-Jet Killers</span>
+    <h2 class="kjk-title">Konfigurator wymiany wtrysku — kjetkillers.pl</h2>
+    <p class="kjk-sub">Wybierz silnik, zaznacz objawy i zakres usługi. Konfigurator pokaże pasujące zestawy elektronicznego wtrysku z aktualnego katalogu kjetkillers.pl i przygotuje zapytanie o wycenę.</p>
+  </div>
+
+  <div class="kjk-body">
+    <!-- KROK 1 -->
+    <section class="kjk-step" aria-labelledby="kjk-s1">
+      <div class="kjk-step-h"><span class="kjk-num">1</span><h3 id="kjk-s1">Wybierz markę i model / silnik</h3></div>
+      <div class="kjk-chips" id="kjk-brands" role="group" aria-label="Marka"></div>
+      <div id="kjk-models"></div>
+    </section>
+
+    <!-- KROK 2 -->
+    <section class="kjk-step" aria-labelledby="kjk-s2">
+      <div class="kjk-step-h"><span class="kjk-num">2</span><h3 id="kjk-s2">Jakie objawy ma teraz auto?</h3><span class="kjk-opt">opcjonalnie</span></div>
+      <div class="kjk-list" id="kjk-symptoms" role="group" aria-label="Objawy"></div>
+      <div class="kjk-note" id="kjk-symptom-note" hidden></div>
+    </section>
+
+    <!-- KROK 3 -->
+    <section class="kjk-step" aria-labelledby="kjk-s3">
+      <div class="kjk-step-h"><span class="kjk-num">3</span><h3 id="kjk-s3">Zakres usługi</h3></div>
+      <div class="kjk-list" id="kjk-scope" role="radiogroup" aria-label="Zakres usługi"></div>
+    </section>
+
+    <!-- WYNIK -->
+    <section class="kjk-step kjk-result" aria-labelledby="kjk-sr" aria-live="polite">
+      <div class="kjk-step-h"><span class="kjk-num">✓</span><h3 id="kjk-sr">Twój wynik</h3></div>
+      <div id="kjk-result"><p class="kjk-empty">Wybierz silnik w kroku 1, a tutaj pojawią się pasujące zestawy z cenami.</p></div>
+
+      <div id="kjk-quote" hidden>
+        <div class="kjk-label">Szybkie zapytanie o wycenę</div>
+        <div class="kjk-field"><label for="kjk-name">Imię</label><input id="kjk-name" type="text" autocomplete="given-name" placeholder="np. Marek"></div>
+        <div class="kjk-field"><label for="kjk-contact">Telefon lub e-mail</label><input id="kjk-contact" type="text" placeholder="np. 600 000 000 lub marek@example.com"></div>
+        <div class="kjk-field"><label for="kjk-notes">Rocznik / uwagi</label><textarea id="kjk-notes" placeholder="np. rocznik 1984, auto po remoncie silnika"></textarea></div>
+        <button type="button" class="kjk-btn" id="kjk-make">Przygotuj podsumowanie zapytania</button>
+        <div class="kjk-summary" id="kjk-summary" hidden>
+          <p class="kjk-preview">Podsumowanie zapytania — skopiuj je i wyślij do K-Jet Killers</p>
+          <textarea id="kjk-summary-text" readonly aria-label="Podsumowanie zapytania"></textarea>
+          <button type="button" class="kjk-btn sec" id="kjk-copy">Kopiuj podsumowanie</button>
+          <p class="kjk-copied" id="kjk-copied"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="kjk-foot">
+    <p>To nie jest oficjalny formularz zamówienia ani kasa sklepu. Dane wpisane w pola nie są nigdzie wysyłane ani zapisywane.</p>
+    <p>Nazwy zestawów, ceny i dostępność pochodzą z kjetkillers.pl (stan na 26.12.2026). Ceny zestawów nie obejmują montażu w warsztacie.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var root = document.getElementById("kjk-konf");
+  if(!root) return;
+
+  // Dane z katalogu kjetkillers.pl, pobrane 26.12.2026
+  var KITS = {
+    "38": {name:"Zestaw NOWE WTRYSKI piggyback EFI Mercedes m102 2.3 (8V)", price:"3 400,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Mercedes-m102-2.3-8V/38", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "51": {name:"Zestaw NOWE WTRYSKI piggyback EFI Mercedes m102 1.8 (8V)", price:"3 400,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Mercedes-m102-1.8-8V/51", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "58": {name:"Zestaw NOWE WTRYSKI piggyback EFI Mercedes m102 2.0 (8V)", price:"3 400,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Mercedes-m102-2.0-8V/58", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "103": {name:"Zestaw wtryskowy EFI - Mercedes M102 STANDALONE (8V)", price:"5 350,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-wtryskowy-EFI-Mercedes-M102-STANDALONE-8V/103", ecu:"standalone EasyEcu", avail:"duża ilość", ship:"14 dni", note:"W sklepie zestaw jest opisany jako M102 STANDALONE (8V), bez podanej pojemności. Dopasowanie do konkretnej wersji silnika potwierdza K-Jet Killers."},
+    "95": {name:"Zestaw NOWE WTRYSKI piggyback EFI Mercedes m103 2.6", price:"3 950,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Mercedes-m103-2.6/95", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "52": {name:"Zestaw NOWE WTRYSKI piggyback EFI Mercedes m103 2.8", price:"3 950,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Mercedes-m103-2.8/52", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "53": {name:"Zestaw NOWE WTRYSKI piggyback EFI Mercedes m103 3.0", price:"3 950,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Mercedes-m103-3.0/53", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "92": {name:"Zestaw układu wtryskowego STANDALONE Mercedes 6cyl m103", price:"5 850,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-ukladu-wtryskowego-STANDALONE-Mercedes-6cyl-m103/92", ecu:"standalone EasyEcu 3+", avail:"duża ilość", ship:"10 dni", note:"W sklepie zestaw jest opisany jako Mercedes 6cyl m103, bez podanej pojemności. Dopasowanie do konkretnej wersji silnika potwierdza K-Jet Killers."},
+    "39": {name:"Zestaw NOWE WTRYSKI piggyback EFI Mercedes m104 24V", price:"3 950,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Mercedes-m104-24V/39", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "94": {name:"Zestaw PRO listwa piggyback EFI Mercedes m104 24V", price:"4 500,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-PRO-listwa-piggyback-EFI-Mercedes-m104-24V-/94", ecu:"piggyback DEC", avail:"na wyczerpaniu", ship:"28 dni"},
+    "97": {name:"Zestaw STANDALONE PRO EFI Mercedes m104 24V", price:"6 500,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-STANDALONE-PRO-EFI-Mercedes-m104-24V-/97", ecu:"standalone EasyEcu 3+", avail:"duża ilość", ship:"14 dni"},
+    "54": {name:"Zestaw NOWE WTRYSKI piggyback EFI Mercedes m110", price:"4 100,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Mercedes-m110/54", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "88": {name:"Zestaw Nowe Wtryski piggyback EFI Mercedes W114 250 d-jetronic", price:"3 900,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-Nowe-Wtryski-piggyback-EFI-Mercedes-W114-250-d-jetronic/88", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "40": {name:"Zestaw NOWE WTRYSKI piggyback EFI Mercedes V8 m117", price:"4 100,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Mercedes-V8-m117/40", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "96": {name:"Zestaw EFI system STANDALONE Mercedes V8 m117", price:"6 450,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-EFI-system-STANDALONE-Mercedes-V8-m117-/96", ecu:"standalone EasyEcu 3+", avail:"duża ilość", ship:"10 dni"},
+    "93": {name:"Zestaw NOWE WTRYSKI piggyback EFI Mercedes 350 V8 D-jetronic", price:"4 100,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Mercedes-350-V8-D-jetronic/93", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "89": {name:"Zestaw NOWE WTRYSKI piggyback EFI Mercedes 450 V8 D-jetronic", price:"4 100,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Mercedes-450-V8-D-jetronic/89", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "104": {name:"Zestaw wtryskowy EFI Mercedes D-Jet 350/450 StandAlone", price:"7 000,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-wtryskowy-EFI-Mercedes-D-Jet-350450-StandAlone-/104", ecu:"standalone", avail:"duża ilość", ship:"14 dni"},
+    "100": {name:"Zestaw wtryskowy piggyback AUDI 80 1.8/2.0 8V", price:"3 900,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-wtryskowy-piggyback-AUDI-80-1.82.0-8V/100", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "91": {name:"Zestaw NOWE WTRYSKI piggyback EFI Audi 80 2.0 16V", price:"3 650,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Audi-80-2.0-16V-/91", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "90": {name:"Zestaw NOWE WTRYSKI piggyback EFI Audi C4 2.0 16V", price:"3 650,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Audi-C4-2.0-16V/90", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "72": {name:"Zestaw NOWE WTRYSKI piggyback EFI Audi 80 2.3", price:"3 650,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Audi-80-2.3/72", ecu:"piggyback DEC", avail:"na wyczerpaniu", ship:"28 dni"},
+    "73": {name:"Zestaw NOWE WTRYSKI piggyback EFI Audi 90 2.0 R5", price:"3 650,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Audi-90-2.0-R5/73", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "74": {name:"Zestaw NOWE WTRYSKI piggyback EFI Audi C3 2.0 R5", price:"3 650,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Audi-C3-2.0-R5/74", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "75": {name:"Zestaw NOWE WTRYSKI piggyback EFI Audi C3 2.2 N/A", price:"3 650,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Audi-C3-2.2-NA/75", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "71": {name:"Zestaw NOWE WTRYSKI piggyback EFI Audi C3 2.3", price:"3 650,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Audi-C3-2.3/71", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "70": {name:"Zestaw NOWE WTRYSKI piggyback EFI Audi C4 2.3", price:"3 650,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Audi-C4-2.3/70", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "44": {name:"Zestaw NOWE WTRYSKI piggyback EFI Audi C3 C4 2.2 TURBO", price:"3 900,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-piggyback-EFI-Audi-C3-C4-2.2-TURBO/44", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"},
+    "50": {name:"Zestaw NOWE WTRYSKI standalone EFI Audi C3 C4 2.2 TURBO do 200KM", price:"5 200,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-NOWE-WTRYSKI-standalone-EFI-Audi-C3-C4-2.2-TURBO-do-200KM/50", ecu:"standalone EasyEcu 3+", avail:"duża ilość", ship:"10 dni"},
+    "69": {name:"Zestaw wtryskowy standalone EFI Audi C3 C4 2.2 TURBO do 300KM", price:"6 200,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-wtryskowy-standalone-EFI-Audi-C3-C4-2.2-TURBO-do-300KM/69", ecu:"standalone EasyEcu 3+", avail:"duża ilość", ship:"10 dni", note:"Uwaga ze strony produktu: zestaw dedykowany do silników bez sprężarki klimatyzacji."},
+    "99": {name:"Zestaw wtryskowy piggyback VW 1.8 (8V)", price:"3 650,00 zł", url:"https://kjetkillers.pl/pl/p/Zestaw-wtryskowy-piggyback-VW-1.8-8V/99", ecu:"piggyback DEC", avail:"duża ilość", ship:"28 dni"}
+  };
+
+  var BRANDS = [
+    {id:"mercedes", label:"Mercedes", groups:[
+      {label:"Mercedes 4cyl", models:[
+        {id:"m102-18", label:"Mercedes m102 1.8 (8V)", kits:["51","103"]},
+        {id:"m102-20", label:"Mercedes m102 2.0 (8V)", kits:["58","103"]},
+        {id:"m102-23", label:"Mercedes m102 2.3 (8V)", kits:["38","103"]}
+      ]},
+      {label:"Mercedes 6cyl", models:[
+        {id:"m103-26", label:"Mercedes m103 2.6", kits:["95","92"]},
+        {id:"m103-28", label:"Mercedes m103 2.8", kits:["52","92"]},
+        {id:"m103-30", label:"Mercedes m103 3.0", kits:["53","92"]},
+        {id:"m104", label:"Mercedes m104 24V", kits:["39","94","97"]},
+        {id:"m110", label:"Mercedes m110", kits:["54"]},
+        {id:"w114", label:"Mercedes W114 250 d-jetronic", kits:["88"]}
+      ]},
+      {label:"Mercedes V8", models:[
+        {id:"m117", label:"Mercedes V8 m117", kits:["40","96"]},
+        {id:"djet350", label:"Mercedes 350 V8 D-jetronic", kits:["93","104"]},
+        {id:"djet450", label:"Mercedes 450 V8 D-jetronic", kits:["89","104"]}
+      ]}
+    ]},
+    {id:"audi", label:"Audi", groups:[
+      {label:"Audi 4cyl", models:[
+        {id:"a80-1820", label:"Audi 80 1.8/2.0 8V", kits:["100"]},
+        {id:"a80-20-16", label:"Audi 80 2.0 16V", kits:["91"]},
+        {id:"c4-20-16", label:"Audi C4 2.0 16V", kits:["90"]}
+      ]},
+      {label:"Audi 5cyl", models:[
+        {id:"a80-23", label:"Audi 80 2.3", kits:["72"]},
+        {id:"a90-20", label:"Audi 90 2.0 R5", kits:["73"]},
+        {id:"c3-20", label:"Audi C3 2.0 R5", kits:["74"]},
+        {id:"c3-22", label:"Audi C3 2.2 N/A", kits:["75"]},
+        {id:"c3-23", label:"Audi C3 2.3", kits:["71"]},
+        {id:"c4-23", label:"Audi C4 2.3", kits:["70"]},
+        {id:"c3c4-turbo", label:"Audi C3 C4 2.2 TURBO", kits:["44","50","69"]}
+      ]}
+    ]},
+    {id:"vw", label:"Volkswagen", groups:[
+      {label:"Volkswagen", models:[
+        {id:"vw-18", label:"VW 1.8 (8V)", kits:["99"]}
+      ]}
+    ]},
+    {id:"other", label:"Inny model — zapytanie indywidualne", groups:[]}
+  ];
+
+  var SYMPTOMS = [
+    {id:"hot", label:"Ciężkie odpalanie na ciepło", text:"Rozgrzany silnik z mechanicznym wtryskiem często trudno odpala, bo zużyte elementy układu nie trzymają właściwego ciśnienia paliwa. Elektroniczny wtrysk dawkuje paliwo wtryskiwaczami sterowanymi przez sterownik, który uwzględnia temperaturę silnika."},
+    {id:"cold", label:"Ciężkie odpalanie na zimno", text:"Przy zimnym rozruchu mechaniczny układ musi sam dobrać dawkę paliwa i z wiekiem robi to coraz gorzej. Sterownik elektroniczny dobiera dawkę do temperatury i warunków rozruchu."},
+    {id:"idle", label:"Falujące obroty", text:"Falujące wolne obroty często wynikają z nierównego dawkowania paliwa przez zużyty układ mechaniczny. Elektroniczny wtrysk steruje dawką i zaworem wolnych obrotów, dzięki czemu praca silnika na biegu jałowym jest równiejsza."},
+    {id:"fuel", label:"Wysokie spalanie", text:"Zużyty mechaniczny wtrysk potrafi podawać więcej paliwa, niż silnik potrzebuje. Elektroniczny wtrysk dobiera dawkę do obciążenia i temperatury, co pomaga ograniczyć zbędne zużycie paliwa."},
+    {id:"power", label:"Brak mocy / przerywanie", text:"Nierówna dawka paliwa w cylindrach objawia się brakiem mocy i przerywaniem. Nowe, dopasowane wtryskiwacze i sterownik z mapą przygotowaną pod dany silnik podają paliwo równomiernie."},
+    {id:"dist", label:"Cieknący lub zacinający się rozdzielacz", text:"Według FAQ kjetkillers.pl mechaniczne wtryski typu K-Jet ulegają zużyciu i praktycznie nie można ich naprawić. Przy wymianie wtrysku rozdzielacz i mechaniczne wtryskiwacze są demontowane, a ich miejsce zajmują listwa paliwowa i elektronicznie sterowane wtryskiwacze z zestawu."}
+  ];
+
+  var SCOPES = [
+    {id:"kit", label:"Sam zestaw do montażu", small:"Zestaw części z instrukcją montażu, montaż we własnym zakresie."},
+    {id:"install", label:"Zestaw + montaż w warsztacie", small:"Montaż i dostrojenie w warsztacie — wycena indywidualna."},
+    {id:"advice", label:"Potrzebuję porady w doborze", small:"Pomoc w wyborze między zestawami piggyback i standalone."}
+  ];
+
+  var INSTALL_NOTE = "wycena indywidualna (do uzupełnienia przez Kubę)";
+
+  var state = {brand:null, model:null, family:null, symptoms:[], scope:null};
+
+  function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+  function $(id){ return root.querySelector("#"+id); }
+
+  function findModel(id){
+    for(var b=0;b<BRANDS.length;b++){ var gs=BRANDS[b].groups; for(var g=0;g<gs.length;g++){ for(var m=0;m<gs[g].models.length;m++){ if(gs[g].models[m].id===id) return gs[g].models[m]; } } }
+    return null;
+  }
+  function brandById(id){ for(var i=0;i<BRANDS.length;i++){ if(BRANDS[i].id===id) return BRANDS[i]; } return null; }
+
+  function renderBrands(){
+    var box=$("kjk-brands"); box.innerHTML="";
+    BRANDS.forEach(function(b){
+      var btn=el("button","kjk-chip",b.label); btn.type="button";
+      btn.setAttribute("aria-pressed", state.brand===b.id ? "true":"false");
+      btn.addEventListener("click", function(){ state.brand=b.id; state.model=null; state.family=null; renderBrands(); renderModels(); renderResult(); });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderModels(){
+    var box=$("kjk-models"); box.innerHTML="";
+    var b=brandById(state.brand);
+    if(!b) return;
+    if(b.id==="other"){
+      var n=el("div","kjk-note"); n.appendChild(el("p","", "Nie ma Twojego modelu na liście? Opisz auto w zapytaniu poniżej, a K-Jet Killers dobierze rozwiązanie indywidualnie."));
+      box.appendChild(n); return;
+    }
+    b.groups.forEach(function(g){
+      box.appendChild(el("div","kjk-group",g.label));
+      var list=el("div","kjk-list");
+      g.models.forEach(function(m){
+        var btn=el("button","kjk-row"); btn.type="button";
+        var on=(state.model===m.id) || (!state.model && !!state.family && state.family.models.indexOf(m.id)>=0);
+        btn.setAttribute("aria-pressed", on ? "true":"false");
+        var dot=el("span","kjk-box kjk-dot", on ? "✓":"");
+        var t=el("span","kjk-row-t", m.label);
+        var cnt=m.kits.length;
+        t.appendChild(el("small","", cnt===1 ? "1 zestaw w katalogu" : cnt+" zestawy w katalogu"));
+        btn.appendChild(dot); btn.appendChild(t);
+        btn.addEventListener("click", function(){ state.model=m.id; state.family=null; renderModels(); renderResult(); });
+        list.appendChild(btn);
+      });
+      box.appendChild(list);
+    });
+  }
+
+  function renderSymptoms(){
+    var box=$("kjk-symptoms"); box.innerHTML="";
+    SYMPTOMS.forEach(function(s){
+      var on=state.symptoms.indexOf(s.id)>=0;
+      var btn=el("button","kjk-row"); btn.type="button"; btn.setAttribute("role","checkbox");
+      btn.setAttribute("aria-checked", on ? "true":"false");
+      btn.appendChild(el("span","kjk-box", on ? "✓":""));
+      btn.appendChild(el("span","kjk-row-t", s.label));
+      btn.addEventListener("click", function(){
+        var i=state.symptoms.indexOf(s.id);
+        if(i>=0) state.symptoms.splice(i,1); else state.symptoms.push(s.id);
+        renderSymptoms(); renderSymptomNote(); renderResult();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderSymptomNote(){
+    var box=$("kjk-symptom-note"); box.innerHTML="";
+    if(!state.symptoms.length){ box.hidden=true; return; }
+    box.hidden=false;
+    box.appendChild(el("p","","Jak pomaga nowoczesny elektroniczny wtrysk:"));
+    var ul=el("ul");
+    SYMPTOMS.forEach(function(s){ if(state.symptoms.indexOf(s.id)>=0) ul.appendChild(el("li","",s.text)); });
+    box.appendChild(ul);
+  }
+
+  function renderScope(){
+    var box=$("kjk-scope"); box.innerHTML="";
+    SCOPES.forEach(function(s){
+      var on=state.scope===s.id;
+      var btn=el("button","kjk-row"); btn.type="button"; btn.setAttribute("role","radio");
+      btn.setAttribute("aria-checked", on ? "true":"false");
+      btn.appendChild(el("span","kjk-box kjk-dot", on ? "✓":""));
+      var t=el("span","kjk-row-t", s.label); t.appendChild(el("small","",s.small));
+      btn.appendChild(t);
+      btn.addEventListener("click", function(){ state.scope = on ? null : s.id; renderScope(); renderResult(); });
+      box.appendChild(btn);
+    });
+  }
+
+  function scopeById(id){ for(var i=0;i<SCOPES.length;i++){ if(SCOPES[i].id===id) return SCOPES[i]; } return null; }
+
+  function kitCard(id){
+    var k=KITS[id];
+    var c=el("div","kjk-kit");
+    c.appendChild(el("p","kjk-kit-name",k.name));
+    var tags=el("div","kjk-tags");
+    tags.appendChild(el("span","kjk-tag","Sterownik: "+k.ecu));
+    var av=el("span","kjk-tag"+(k.avail!=="duża ilość"?" warn":""),"Dostępność: "+k.avail);
+    tags.appendChild(av);
+    tags.appendChild(el("span","kjk-tag","Wysyłka zestawu: "+k.ship));
+    c.appendChild(tags);
+    var p=el("p","kjk-price",k.price); p.appendChild(el("small",""," cena zestawu w sklepie"));
+    c.appendChild(p);
+    var a=el("a","kjk-link","Zobacz zestaw na kjetkillers.pl →"); a.href=k.url; a.target="_blank"; a.rel="noopener";
+    c.appendChild(a);
+    if(k.note) c.appendChild(el("p","kjk-kit-note",k.note));
+    return c;
+  }
+
+  function renderResult(){
+    var box=$("kjk-result"); box.innerHTML="";
+    var quote=$("kjk-quote");
+    var b=brandById(state.brand);
+    var m=findModel(state.model);
+    var ready=false;
+
+    if(!b){
+      box.appendChild(el("p","kjk-empty","Wybierz silnik w kroku 1, a tutaj pojawią się pasujące zestawy z cenami."));
+    } else if(b.id==="other"){
+      ready=true;
+      box.appendChild(el("p","","Inny model — zapytanie indywidualne."));
+      var inf=el("div","kjk-info");
+      inf.appendChild(el("strong","","Dobór zestawu: "));
+      inf.appendChild(document.createTextNode("indywidualnie, po opisie auta i silnika w zapytaniu."));
+      box.appendChild(inf);
+    } else if(!m && state.family){
+      ready=true;
+      var fam=state.family;
+      box.appendChild(el("p","","Wybrany silnik: "+fam.label+". Wybierz wersję w kroku 1, aby zawęzić listę, albo zobacz poniżej zestawy dla wszystkich wersji."));
+      var seen={};
+      fam.models.forEach(function(mid){
+        var fm=findModel(mid); if(!fm) return;
+        box.appendChild(el("div","kjk-group",fm.label));
+        fm.kits.forEach(function(id){
+          if(seen[id]) return; seen[id]=true;
+          box.appendChild(kitCard(id));
+        });
+      });
+    } else if(!m){
+      box.appendChild(el("p","kjk-empty","Wybierz model / silnik z listy w kroku 1."));
+    } else {
+      ready=true;
+      box.appendChild(el("p","","Wybrany silnik: "+m.label));
+      m.kits.forEach(function(id){ box.appendChild(kitCard(id)); });
+    }
+
+    if(ready){
+      var sc=scopeById(state.scope);
+      var info=el("div","kjk-info");
+      if(sc){ info.appendChild(el("p","", "Zakres: "+sc.label)); }
+      if(!sc || sc.id==="install"){
+        var p1=el("p"); p1.appendChild(el("strong","","Montaż w warsztacie i termin: ")); p1.appendChild(document.createTextNode(INSTALL_NOTE+".")); info.appendChild(p1);
+        info.appendChild(el("p","","Na kjetkillers.pl (FAQ): „Terminy i koszt uzgadniamy indywidualnie”."));
+      }
+      if(sc && sc.id==="advice"){
+        info.appendChild(el("p","","Piggyback (DEC) steruje wtryskiwaczami i zaworem wolnych obrotów. Standalone (EasyEcu) steruje dodatkowo układem zapłonowym. Ostateczny dobór potwierdza K-Jet Killers."));
+      }
+      if(state.symptoms.length){
+        var names=SYMPTOMS.filter(function(s){return state.symptoms.indexOf(s.id)>=0;}).map(function(s){return s.label;});
+        info.appendChild(el("p","","Zaznaczone objawy: "+names.join(", ")+"."));
+      }
+      box.appendChild(info);
+    }
+    quote.hidden=!ready;
+  }
+
+  function buildSummary(){
+    var b=brandById(state.brand);
+    var m=findModel(state.model);
+    var L=[];
+    L.push("ZAPYTANIE O WYCENĘ — WYMIANA WTRYSKU (kjetkillers.pl)");
+    L.push("Przygotowane w konfiguratorze wymiany wtrysku");
+    L.push("");
+    L.push("Imię: "+($("kjk-name").value.trim() || "—"));
+    L.push("Telefon lub e-mail: "+($("kjk-contact").value.trim() || "—"));
+    L.push("Rocznik / uwagi: "+($("kjk-notes").value.trim() || "—"));
+    L.push("");
+    if(b && b.id==="other") L.push("Silnik: inny model — zapytanie indywidualne");
+    else if(!m && state.family) L.push("Silnik: "+state.family.label+" (wersja do potwierdzenia)");
+    else L.push("Silnik: "+(m ? m.label : "nie wybrano"));
+    var sym=SYMPTOMS.filter(function(s){return state.symptoms.indexOf(s.id)>=0;}).map(function(s){return s.label;});
+    L.push("Objawy: "+(sym.length ? sym.join(", ") : "nie zaznaczono"));
+    var sc=scopeById(state.scope);
+    L.push("Zakres usługi: "+(sc ? sc.label : "nie wybrano"));
+    if(m || state.family){
+      L.push("");
+      L.push("Pasujące zestawy z kjetkillers.pl:");
+      var ids=[], seenS={};
+      if(m) ids=m.kits.slice();
+      else state.family.models.forEach(function(mid){ var fm=findModel(mid); if(fm) fm.kits.forEach(function(id){ if(!seenS[id]){ seenS[id]=true; ids.push(id); } }); });
+      ids.forEach(function(id){ var k=KITS[id]; L.push("- "+k.name+" — "+k.price); L.push("  "+k.url); });
+    }
+    if(!sc || sc.id!=="kit"){
+      L.push("");
+      L.push("Montaż w warsztacie i termin: "+INSTALL_NOTE);
+    }
+    return L.join("\n");
+  }
+
+  $("kjk-make").addEventListener("click", function(){
+    var t=$("kjk-summary-text");
+    t.value=buildSummary();
+    $("kjk-summary").hidden=false;
+    $("kjk-copied").textContent="";
+  });
+
+  $("kjk-copy").addEventListener("click", function(){
+    var t=$("kjk-summary-text");
+    var msg=$("kjk-copied");
+    function fallback(){
+      t.focus(); t.select();
+      var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+      msg.textContent = ok ? "Skopiowano." : "Zaznaczono tekst — skopiuj go ręcznie.";
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t.value).then(function(){ msg.textContent="Skopiowano."; }, fallback);
+    } else fallback();
+  });
+
+
+  // Wstępny wybór z adresu: ?silnik=m103, ?silnik=2.2-turbo, ?marka=mercedes|audi|vw
+  var FAMILIES = [
+    {key:"m102", label:"Mercedes M102", brand:"mercedes", models:["m102-18","m102-20","m102-23"], alias:["m102","mercedes-m102","mercedes m102"]},
+    {key:"m103", label:"Mercedes M103", brand:"mercedes", models:["m103-26","m103-28","m103-30"], alias:["m103","mercedes-m103","mercedes m103"]}
+  ];
+  var MODEL_ALIAS = {
+    "m102-18":["m102-1.8","m102-18","m102 1.8"],
+    "m102-20":["m102-2.0","m102-20","m102 2.0"],
+    "m102-23":["m102-2.3","m102-23","m102 2.3"],
+    "m103-26":["m103-2.6","m103-26","m103 2.6"],
+    "m103-28":["m103-2.8","m103-28","m103 2.8"],
+    "m103-30":["m103-3.0","m103-30","m103 3.0"],
+    "m104":["m104","m104-24v","mercedes-m104"],
+    "m110":["m110","mercedes-m110"],
+    "w114":["w114","w114-250","d-jetronic-w114"],
+    "m117":["m117","v8-m117","mercedes-m117"],
+    "djet350":["350-v8","djet350","d-jet-350","350-d-jetronic"],
+    "djet450":["450-v8","djet450","d-jet-450","450-d-jetronic"],
+    "a80-1820":["audi-80-1.8","audi-80-2.0","audi-80-1.8-2.0"],
+    "a80-20-16":["audi-80-2.0-16v"],
+    "c4-20-16":["audi-c4-2.0-16v","c4-2.0-16v"],
+    "a80-23":["audi-80-2.3"],
+    "a90-20":["audi-90-2.0","audi-90-2.0-r5"],
+    "c3-20":["audi-c3-2.0","c3-2.0-r5"],
+    "c3-22":["audi-c3-2.2","c3-2.2","2.2-na"],
+    "c3-23":["audi-c3-2.3"],
+    "c4-23":["audi-c4-2.3"],
+    "c3c4-turbo":["2.2-turbo","2.2turbo","22-turbo","audi-2.2-turbo","c3-c4-2.2-turbo","c3c4-turbo","2,2-turbo"],
+    "vw-18":["vw-1.8","vw-18","volkswagen-1.8","golf-1.8"]
+  };
+  function normKey(s){
+    s=String(s||"").toLowerCase().trim();
+    try{ s=decodeURIComponent(s); }catch(e){}
+    return s.replace(/,/g,".").replace(/[\s_]+/g,"-").replace(/[^a-z0-9.\-]/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
+  }
+  function compact(s){ return normKey(s).replace(/[.\-]/g,""); }
+  function allModels(){
+    var out=[];
+    BRANDS.forEach(function(b){ b.groups.forEach(function(g){ g.models.forEach(function(m){ out.push({brand:b.id, m:m}); }); }); });
+    return out;
+  }
+  function findBrandOfModel(id){
+    var all=allModels();
+    for(var i=0;i<all.length;i++){ if(all[i].m.id===id) return all[i].brand; }
+    return null;
+  }
+  function matchEngine(q){
+    var n=normKey(q), c=compact(q);
+    if(!n) return null;
+    var i, j, f;
+    for(i=0;i<FAMILIES.length;i++){
+      f=FAMILIES[i];
+      for(j=0;j<f.alias.length;j++){ if(normKey(f.alias[j])===n || compact(f.alias[j])===c) return {brand:f.brand, family:f}; }
+    }
+    var all=allModels();
+    for(i=0;i<all.length;i++){
+      var m=all[i].m;
+      var keys=[m.id, m.label].concat(MODEL_ALIAS[m.id]||[]);
+      for(j=0;j<keys.length;j++){ if(normKey(keys[j])===n || compact(keys[j])===c) return {brand:all[i].brand, model:m.id}; }
+    }
+    // częściowe dopasowanie: np. "mercedes-m103-2.6" albo "audi c3 c4 2.2 turbo"
+    for(i=0;i<all.length;i++){
+      var mm=all[i].m;
+      if(c.length>=4 && (compact(mm.label).indexOf(c)>=0 || compact(mm.id)===c)) return {brand:all[i].brand, model:mm.id};
+    }
+    for(i=0;i<FAMILIES.length;i++){
+      f=FAMILIES[i];
+      if(c.indexOf(f.key)>=0) return {brand:f.brand, family:f};
+    }
+    return null;
+  }
+  function matchBrand(q){
+    var c=compact(q);
+    if(!c) return null;
+    if(c==="mercedes" || c==="mb" || c==="merc") return "mercedes";
+    if(c==="audi") return "audi";
+    if(c==="vw" || c==="volkswagen") return "vw";
+    if(c==="other" || c==="inny") return "other";
+    return null;
+  }
+  function applyUrl(){
+    var params;
+    try{ params=new URLSearchParams(window.location.search); }catch(e){ return; }
+    var silnik=params.get("silnik") || params.get("engine") || "";
+    var marka=params.get("marka") || params.get("brand") || "";
+    var hit=silnik ? matchEngine(silnik) : null;
+    if(hit){
+      state.brand=hit.brand;
+      if(hit.model){ state.model=hit.model; state.family=null; }
+      else { state.model=null; state.family=hit.family; }
+      return;
+    }
+    var b=matchBrand(marka) || matchBrand(silnik);
+    if(b){ state.brand=b; state.model=null; state.family=null; }
+  }
+
+  applyUrl();
+  renderBrands(); renderModels(); renderSymptoms(); renderSymptomNote(); renderScope(); renderResult();
+})();
+</script>
+</body>
+</html>
